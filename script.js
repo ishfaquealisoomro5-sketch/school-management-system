@@ -1,9 +1,14 @@
-const STORAGE_KEY = "sms_students_v1";
+const FIELDS_KEY = "sms_custom_fields_v2";
+const RECORDS_KEY = "sms_custom_records_v2";
 const AUTH_KEY = "sms_admin_logged_in_v1";
 const ADMIN_USER = "admin";
 const ADMIN_PASS = "admin123";
 
-let students = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+// Purana v1 data saaf karein taake user apni marzi ka data shuru kare
+localStorage.removeItem("sms_students_v1");
+
+let fields = JSON.parse(localStorage.getItem(FIELDS_KEY) || '["Roll No", "Student Name", "Class", "Fee"]');
+let records = JSON.parse(localStorage.getItem(RECORDS_KEY) || "[]");
 
 const loginScreen = document.getElementById("loginScreen");
 const appContent = document.getElementById("appContent");
@@ -11,34 +16,33 @@ const loginForm = document.getElementById("loginForm");
 const loginError = document.getElementById("loginError");
 const logoutBtn = document.getElementById("logoutBtn");
 
-const form = document.getElementById("studentForm");
-const tableBody = document.getElementById("studentTableBody");
+const fieldForm = document.getElementById("fieldForm");
+const newFieldName = document.getElementById("newFieldName");
+const fieldsChips = document.getElementById("fieldsChips");
+const recordForm = document.getElementById("recordForm");
+const tableHead = document.getElementById("tableHead");
+const tableBody = document.getElementById("tableBody");
 const searchInput = document.getElementById("searchInput");
+const clearAllBtn = document.getElementById("clearAllBtn");
 const summaryText = document.getElementById("summaryText");
 
 function updateAuthUI() {
   const isLoggedIn = sessionStorage.getItem(AUTH_KEY) === "true";
-  if (isLoggedIn) {
-    loginScreen.classList.add("hidden");
-    appContent.classList.remove("hidden");
-  } else {
-    appContent.classList.add("hidden");
-    loginScreen.classList.remove("hidden");
-  }
+  loginScreen.classList.toggle("hidden", isLoggedIn);
+  appContent.classList.toggle("hidden", !isLoggedIn);
 }
 
 loginForm.addEventListener("submit", function (e) {
   e.preventDefault();
   const user = document.getElementById("loginUser").value.trim();
   const pass = document.getElementById("loginPass").value;
-
   if (user === ADMIN_USER && pass === ADMIN_PASS) {
     loginError.textContent = "";
     sessionStorage.setItem(AUTH_KEY, "true");
     loginForm.reset();
     updateAuthUI();
   } else {
-    loginError.textContent = "Galat username ya password. Dobara koshish karein.";
+    loginError.textContent = "Galat username ya password.";
   }
 });
 
@@ -47,65 +51,124 @@ logoutBtn.addEventListener("click", function () {
   updateAuthUI();
 });
 
-function saveData() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+function saveAll() {
+  localStorage.setItem(FIELDS_KEY, JSON.stringify(fields));
+  localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
 }
 
-function renderStudents(filterText = "") {
-  const query = filterText.trim().toLowerCase();
-  const filtered = students.filter(
-    (s) =>
-      s.name.toLowerCase().includes(query) ||
-      s.rollNo.toLowerCase().includes(query) ||
-      s.className.toLowerCase().includes(query)
-  );
+function renderFieldsAndForm() {
+  fieldsChips.innerHTML = "";
+  recordForm.innerHTML = "";
 
-  tableBody.innerHTML = "";
+  fields.forEach((field, idx) => {
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chip.innerHTML = `${field} <button type="button" onclick="removeField(${idx})">&times;</button>`;
+    fieldsChips.appendChild(chip);
 
-  filtered.forEach((student, index) => {
-    const row = document.createElement("tr");
-    row.innerHTML = `
-      <td>${student.rollNo}</td>
-      <td>${student.name}</td>
-      <td>${student.className}</td>
-      <td>${student.attendanceStatus}</td>
-      <td>PKR ${Number(student.feeAmount).toLocaleString()} (${student.feeStatus})</td>
-      <td><button class="delete-btn" onclick="deleteStudent(${index})">Delete</button></td>
-    `;
-    tableBody.appendChild(row);
+    const input = document.createElement("input");
+    input.type = "text";
+    input.name = field;
+    input.placeholder = field;
+    input.required = true;
+    recordForm.appendChild(input);
   });
 
-  const totalFees = students.reduce((sum, s) => sum + Number(s.feeAmount || 0), 0);
-  summaryText.textContent = `Total Students: ${students.length} | Total Fees: PKR ${totalFees.toLocaleString()}`;
+  if (fields.length > 0) {
+    const submitBtn = document.createElement("button");
+    submitBtn.type = "submit";
+    submitBtn.textContent = "Save Record";
+    recordForm.appendChild(submitBtn);
+  }
 }
 
-window.deleteStudent = function (index) {
-  students.splice(index, 1);
-  saveData();
-  renderStudents(searchInput.value);
+window.removeField = function (idx) {
+  fields.splice(idx, 1);
+  saveAll();
+  renderFieldsAndForm();
+  renderTable(searchInput.value);
 };
 
-form.addEventListener("submit", function (e) {
+fieldForm.addEventListener("submit", function (e) {
   e.preventDefault();
+  const name = newFieldName.value.trim();
+  if (name && !fields.includes(name)) {
+    fields.push(name);
+    saveAll();
+    renderFieldsAndForm();
+    renderTable(searchInput.value);
+  }
+  newFieldName.value = "";
+});
 
-  const newStudent = {
-    name: document.getElementById("studentName").value.trim(),
-    rollNo: document.getElementById("rollNo").value.trim(),
-    className: document.getElementById("className").value.trim(),
-    attendanceStatus: document.getElementById("attendanceStatus").value,
-    feeAmount: document.getElementById("feeAmount").value,
-    feeStatus: document.getElementById("feeStatus").value
-  };
+recordForm.addEventListener("submit", function (e) {
+  e.preventDefault();
+  const entry = {};
+  fields.forEach((field) => {
+    entry[field] = recordForm.elements[field].value.trim();
+  });
+  records.push(entry);
+  saveAll();
+  renderTable(searchInput.value);
+  recordForm.reset();
+});
 
-  students.push(newStudent);
-  saveData();
-  renderStudents(searchInput.value);
-  form.reset();
+function renderTable(filterText = "") {
+  const query = filterText.trim().toLowerCase();
+
+  tableHead.innerHTML = "";
+  if (fields.length > 0) {
+    const headRow = document.createElement("tr");
+    fields.forEach((f) => {
+      const th = document.createElement("th");
+      th.textContent = f;
+      headRow.appendChild(th);
+    });
+    const actionTh = document.createElement("th");
+    actionTh.textContent = "Action";
+    headRow.appendChild(actionTh);
+    tableHead.appendChild(headRow);
+  }
+
+  tableBody.innerHTML = "";
+  records.forEach((rec, index) => {
+    const match = Object.values(rec).some((val) =>
+      String(val).toLowerCase().includes(query)
+    );
+    if (!match) return;
+
+    const tr = document.createElement("tr");
+    fields.forEach((f) => {
+      const td = document.createElement("td");
+      td.textContent = rec[f] || "-";
+      tr.appendChild(td);
+    });
+
+    const actionTd = document.createElement("td");
+    actionTd.innerHTML = `<button type="button" class="delete-btn" onclick="deleteRecord(${index})">Delete</button>`;
+    tr.appendChild(actionTd);
+    tableBody.appendChild(tr);
+  });
+
+  summaryText.textContent = `Total Records: ${records.length}`;
+}
+
+window.deleteRecord = function (index) {
+  records.splice(index, 1);
+  saveAll();
+  renderTable(searchInput.value);
+};
+
+clearAllBtn.addEventListener("click", function () {
+  records = [];
+  saveAll();
+  renderTable();
 });
 
 searchInput.addEventListener("input", function () {
-  renderStudents(searchInput.value);
+  renderTable(searchInput.value);
 });
 
 updateAuthUI();
-renderStudents();
+renderFieldsAndForm();
+renderTable();
