@@ -1,10 +1,51 @@
 const STORAGE_KEY = "sms_students_v1";
+const AUTH_KEY = "sms_admin_logged_in_v1";
+const ADMIN_USER = "admin";
+const ADMIN_PASS = "admin123";
+
 let students = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+const loginScreen = document.getElementById("loginScreen");
+const appContent = document.getElementById("appContent");
+const loginForm = document.getElementById("loginForm");
+const loginError = document.getElementById("loginError");
+const logoutBtn = document.getElementById("logoutBtn");
 
 const form = document.getElementById("studentForm");
 const tableBody = document.getElementById("studentTableBody");
 const searchInput = document.getElementById("searchInput");
 const summaryText = document.getElementById("summaryText");
+
+function updateAuthUI() {
+  const isLoggedIn = sessionStorage.getItem(AUTH_KEY) === "true";
+  if (isLoggedIn) {
+    loginScreen.classList.add("hidden");
+    appContent.classList.remove("hidden");
+  } else {
+    appContent.classList.add("hidden");
+    loginScreen.classList.remove("hidden");
+  }
+}
+
+loginForm.addEventListener("submit", function (e) {
+  e.preventDefault();
+  const user = document.getElementById("loginUser").value.trim();
+  const pass = document.getElementById("loginPass").value;
+
+  if (user === ADMIN_USER && pass === ADMIN_PASS) {
+    loginError.textContent = "";
+    sessionStorage.setItem(AUTH_KEY, "true");
+    loginForm.reset();
+    updateAuthUI();
+  } else {
+    loginError.textContent = "Galat username ya password. Dobara koshish karein.";
+  }
+});
+
+logoutBtn.addEventListener("click", function () {
+  sessionStorage.removeItem(AUTH_KEY);
+  updateAuthUI();
+});
 
 function saveData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
@@ -66,5 +107,5 @@ searchInput.addEventListener("input", function () {
   renderStudents(searchInput.value);
 });
 
+updateAuthUI();
 renderStudents();
-
