@@ -7,55 +7,72 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <h1>School Management System</h1>
-    <p id="summaryText">Total Students: 0 | Total Fees: PKR 0</p>
-  </header>
-
-  <main class="container">
-    <section class="card">
-      <h2>Add Student Record</h2>
-      <form id="studentForm">
-        <input type="text" id="studentName" placeholder="Student Name" required />
-        <input type="text" id="rollNo" placeholder="Roll Number" required />
-        <input type="text" id="className" placeholder="Class (e.g. Grade 8)" required />
-        <select id="attendanceStatus">
-          <option value="Present">Present</option>
-          <option value="Absent">Absent</option>
-        </select>
-        <input type="number" id="feeAmount" placeholder="Fee Amount (PKR)" min="0" required />
-        <select id="feeStatus">
-          <option value="Paid">Paid</option>
-          <option value="Unpaid">Unpaid</option>
-        </select>
-        <button type="submit">Save Student</button>
+  <div id="loginScreen" class="login-wrapper">
+    <div class="card login-card">
+      <h2>Admin Login</h2>
+      <p class="login-hint">Default: admin / admin123</p>
+      <form id="loginForm">
+        <input type="text" id="loginUser" placeholder="Username" required />
+        <input type="password" id="loginPass" placeholder="Password" required />
+        <button type="submit">Login</button>
       </form>
-    </section>
+      <p id="loginError" class="error-text"></p>
+    </div>
+  </div>
 
-    <section class="card">
-      <div class="list-header">
-        <h2>Students Directory</h2>
-        <input type="search" id="searchInput" placeholder="Search by name or roll no..." />
+  <div id="appContent" class="hidden">
+    <header class="topbar">
+      <div>
+        <h1>School Management System</h1>
+        <p id="summaryText">Total Students: 0 | Total Fees: PKR 0</p>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Roll No</th>
-              <th>Name</th>
-              <th>Class</th>
-              <th>Attendance</th>
-              <th>Fee</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="studentTableBody"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+      <button type="button" id="logoutBtn" class="logout-btn">Logout</button>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <h2>Add Student Record</h2>
+        <form id="studentForm">
+          <input type="text" id="studentName" placeholder="Student Name" required />
+          <input type="text" id="rollNo" placeholder="Roll Number" required />
+          <input type="text" id="className" placeholder="Class (e.g. Grade 8)" required />
+          <select id="attendanceStatus">
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+          </select>
+          <input type="number" id="feeAmount" placeholder="Fee Amount (PKR)" min="0" required />
+          <select id="feeStatus">
+            <option value="Paid">Paid</option>
+            <option value="Unpaid">Unpaid</option>
+          </select>
+          <button type="submit">Save Student</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="list-header">
+          <h2>Students Directory</h2>
+          <input type="search" id="searchInput" placeholder="Search by name or roll no..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Roll No</th>
+                <th>Name</th>
+                <th>Class</th>
+                <th>Attendance</th>
+                <th>Fee</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script src="script.js"></script>
 </body>
 </html>
-
