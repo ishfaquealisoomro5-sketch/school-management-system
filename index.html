@@ -24,49 +24,38 @@
     <header class="topbar">
       <div>
         <h1>School Management System</h1>
-        <p id="summaryText">Total Students: 0 | Total Fees: PKR 0</p>
+        <p id="summaryText">Total Records: 0</p>
       </div>
       <button type="button" id="logoutBtn" class="logout-btn">Logout</button>
     </header>
 
     <main class="container">
       <section class="card">
-        <h2>Add Student Record</h2>
-        <form id="studentForm">
-          <input type="text" id="studentName" placeholder="Student Name" required />
-          <input type="text" id="rollNo" placeholder="Roll Number" required />
-          <input type="text" id="className" placeholder="Class (e.g. Grade 8)" required />
-          <select id="attendanceStatus">
-            <option value="Present">Present</option>
-            <option value="Absent">Absent</option>
-          </select>
-          <input type="number" id="feeAmount" placeholder="Fee Amount (PKR)" min="0" required />
-          <select id="feeStatus">
-            <option value="Paid">Paid</option>
-            <option value="Unpaid">Unpaid</option>
-          </select>
-          <button type="submit">Save Student</button>
+        <h2>1. Apne Hisab Se Fields (Columns) Banayein</h2>
+        <form id="fieldForm" class="inline-form">
+          <input type="text" id="newFieldName" placeholder="Naya Field (e.g. Father Name, Phone, Fee)" required />
+          <button type="submit">Add Field</button>
         </form>
+        <div id="fieldsChips" class="chips-wrap"></div>
+      </section>
+
+      <section class="card">
+        <h2>2. Naya Record Add Karein</h2>
+        <form id="recordForm"></form>
       </section>
 
       <section class="card">
         <div class="list-header">
-          <h2>Students Directory</h2>
-          <input type="search" id="searchInput" placeholder="Search by name or roll no..." />
+          <h2>Saved Records</h2>
+          <div class="toolbar">
+            <input type="search" id="searchInput" placeholder="Search record..." />
+            <button type="button" id="clearAllBtn" class="delete-btn">Purana Data Clear Karein</button>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>Roll No</th>
-                <th>Name</th>
-                <th>Class</th>
-                <th>Attendance</th>
-                <th>Fee</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="studentTableBody"></tbody>
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
           </table>
         </div>
       </section>
