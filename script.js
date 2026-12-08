@@ -1,10 +1,11 @@
 const FIELDS_KEY = "sms_custom_fields_v2";
 const RECORDS_KEY = "sms_custom_records_v2";
 const AUTH_KEY = "sms_admin_logged_in_v1";
-const ADMIN_USER = "admin";
-const ADMIN_PASS = "admin123";
 
-// Purana v1 data saaf karein taake user apni marzi ka data shuru kare
+// Yahan apni marzi ka Admin Username aur Password likhein:
+const ADMIN_USER = "apna_username";
+const ADMIN_PASS = "apna_password";
+
 localStorage.removeItem("sms_students_v1");
 
 let fields = JSON.parse(localStorage.getItem(FIELDS_KEY) || '["Roll No", "Student Name", "Class", "Fee"]');
